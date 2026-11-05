@@ -1,5 +1,5 @@
 import { getInventoryItems } from "@/app/actions/inventory";
-import AddItemForm from "./AddItemForm";
+import { AddItemForm } from "./AddItemForm";
 import { DeleteButton } from "./DeleteButton";
 import { EditButton } from "./EditButton";
 

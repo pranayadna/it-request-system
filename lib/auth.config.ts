@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcrypt"
 
 export const authConfig = {
+  session: { strategy: "jwt" },
   providers: [
     Credentials({
       async authorize(credentials) {

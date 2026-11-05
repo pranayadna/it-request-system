@@ -112,3 +112,11 @@ export async function updateInventoryItem(itemId: number, formData: FormData) {
   // TODO E: Return success message
   return { success: "Item updated successfully!" };
 }
+
+export async function getAvailableItems() {
+  const items = await prisma.inventoryItem.findMany({
+    where: { availableStock: { gt: 0 } }, // Only items with stock > 0
+    orderBy: { name: "asc" },
+  });
+  return items;
+}

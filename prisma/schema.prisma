@@ -62,6 +62,7 @@ model RequestHistory {
   oldStatus   RequestStatus
   newStatus   RequestStatus
   comment     String
+  createdAt   DateTime      @default(now())
   request     Request       @relation(fields: [requestId], references: [id])
   requestId   Int
   changedBy   User          @relation(fields: [changedById], references: [id])
