@@ -1,5 +1,6 @@
 "use server"; // 🚨 THIS DIRECTIVE IS MANDATORY. It tells Next.js this runs on the server.
 
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -14,6 +15,12 @@ const inventorySchema = z.object({
 
 // 2. Create the Server Action
 export async function addInventoryItem(formData: FormData) {
+  // const session = await auth();
+
+  // if (!session || session.user.role !== 'IT_ADMIN') {
+  //   return { error: 'Unauthorized: Only IT Admins can create new item.' }
+  // }
+
   // TODO A: Extract data from formData
   // Hint: formData.get('name'), etc.
   const data = {
@@ -43,7 +50,7 @@ export async function addInventoryItem(formData: FormData) {
 
   // TODO D: Tell Next.js to refresh the inventory page cache
   // Hint: revalidatePath('/admin/inventory')
-  revalidatePath("/admin/inventory");
+  revalidatePath("/dashboard/it-admin/inventory");
 
   // TODO E: Return a success message
   // Hint: return { success: 'Item added successfully!' }

@@ -20,6 +20,7 @@ import "./globals.css";
 import { IBM_Plex_Sans, Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import Header from "./_components/Header";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -39,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`${ibmPlexSans.className} min-h-full flex flex-col bg-stone-100`}
       >
+        <Header />
+
         {children}
         <Toaster />
       </body>

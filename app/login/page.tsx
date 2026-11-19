@@ -107,73 +107,102 @@
 "use client";
 
 import { signIn } from "next-auth/react";
+// import { signIn } from "@/lib/auth";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { login } from "../actions/login";
 
-export default function Home() {
+export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirectTo: "/dashboard",
-      redirect: false,
-    });
+    const form = e.currentTarget;
+    setIsLoading(true);
+    setError("");
 
-    if (result?.error) {
-      alert("Invalid credentials");
-      setError("Invalid email or password.");
-      // setIsLoading(false)
-      return; // 🛑 STOP HERE. Do not redirect.
+    try {
+      // const result = await signIn("credentials", {
+      //   email,
+      //   password,
+      //   redirectTo: "/dashboard",
+      //   redirect: false,
+      // });
+
+      const formData = new FormData(form);
+      const result = await login(formData);
+
+      if (result?.error) {
+        // alert("Invalid credentials");
+        setError("Invalid email or password.");
+        setIsLoading(false);
+        return; // 🛑 STOP HERE. Do not redirect.
+      }
+
+      router.push("/dashboard");
+    } catch {
+      setError("Something went wrong. Please try again.");
+      // setIsLoading(false); // prevent user clicking multiple times, but trade off continue loading while error happened
+    } finally {
+      setIsLoading(false);
     }
-
-    router.push("/dashboard");
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
-        <h1 className="text-2xl font-bold text-center mb-6">Login</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Email
-            </label>
-            <input
-              type="email"
-              className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Password
-            </label>
-            <input
-              type="password"
-              className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
-          >
-            Sign In
-          </button>
-        </form>
-      </div>
-    </main>
+    <div className="flex">
+      <div className="flex-1 bg-gray-900 text-white"></div>
+      <main className="flex-1 flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
+          <h1 className="text-2xl font-bold text-center mb-6">Login</h1>
+          {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Email
+              </label>
+              <input
+                type="email"
+                className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Password
+              </label>
+              <input
+                type="password"
+                className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                name="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isLoading}
+              // className="flex w-full items-center justify-center gap-2 bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
+              className="flex w-full items-center justify-center gap-2 bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-blue-600"
+            >
+              {isLoading && (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              )}
+
+              {isLoading ? "Signing in..." : "Sign In"}
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
   );
 }
 

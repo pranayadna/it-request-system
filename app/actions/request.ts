@@ -6,7 +6,7 @@ import { success, z } from "zod";
 import { auth } from "@/lib/auth";
 
 const requestSchema = z.object({
-  itemId: z.coerce.number().min(1, "Please select an item"),
+  itemId: z.coerce.number(),
   justification: z
     .string()
     .min(10, "Justification must be at least 10 characters"),
@@ -19,7 +19,8 @@ export async function createRequest(formData: FormData) {
   const session = await auth();
 
   if (!session) {
-    throw new Error("Please login first");
+    // throw new Error("Please login first");
+    return { error: "Please login first" };
   }
 
   // TODO B: Extract and validate the form data
@@ -34,8 +35,8 @@ export async function createRequest(formData: FormData) {
     justification: data.justification,
   });
 
-  if (validatedData.error) {
-    return validatedData.error;
+  if (!validatedData.success) {
+    return { error: validatedData.error.issues[0].message };
   }
 
   // TODO C: Check for duplicate active requests
@@ -43,16 +44,16 @@ export async function createRequest(formData: FormData) {
   // Hint: await prisma.request.findFirst({ where: { employeeId: session.user.id, status: { in: ['PENDING_MANAGER', 'APPROVED'] } } })
   // If found, return { error: 'You already have an active request' }
   const employeeId = parseInt(session.user.id, 10);
-  const checkDuplicate = await prisma.request.findFirst({
-    where: {
-      employeeId: employeeId,
-      status: { in: ["PENDING_MANAGER", "APPROVED"] },
-    },
-  });
+  // const checkDuplicate = await prisma.request.findFirst({
+  //   where: {
+  //     employeeId: employeeId,
+  //     status: { in: ["PENDING_MANAGER", "APPROVED"] },
+  //   },
+  // });
 
-  if (checkDuplicate) {
-    return { error: "You already have an active request" };
-  }
+  // if (checkDuplicate) {
+  //   return { error: "You already have an active request" };
+  // }
 
   // TODO D: Check if the item has available stock
   // Hint: const item = await prisma.inventoryItem.findUnique({ where: { id: validatedData.data.itemId } })
@@ -79,7 +80,7 @@ export async function createRequest(formData: FormData) {
 
   // TODO F: Revalidate the employee's dashboard
   // Hint: revalidatePath('/dashboard')
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/employee");
 
   // TODO G: Return success
   return { success: "Request created succesfully!" };

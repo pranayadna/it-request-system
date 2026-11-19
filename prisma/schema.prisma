@@ -21,6 +21,26 @@ enum RequestStatus {
   FULFILLED
 }
 
+enum InventoryItemStatus {
+  OUT_OF_STOCK
+  LOW_STOCK
+  IN_STOCK
+}
+
+enum UnitStatus {
+  RETIRED
+  IN_REPAIR
+  ASSIGNED
+  IN_STOCK
+}
+
+enum RetiredReason {
+  TOO_BROKEN
+  LOST_STOLEN
+  TOO_OLD
+  SOLD_DONATED
+}
+
 model User {
   id               Int              @id @default(autoincrement()) // cuid or uuid or autoincrement
   name             String
@@ -31,17 +51,35 @@ model User {
   updatedAt        DateTime         @updatedAt
   requests         Request[]
   requestHistories RequestHistory[]
+  units            UnitItem[]
+  managerId        Int?
+  manager          User?            @relation("UserManager", fields: [managerId], references: [id])
+  members          User[]           @relation("UserManager")
 }
 
 model InventoryItem {
-  id             Int       @id @default(autoincrement())
+  id             Int                 @id @default(autoincrement())
   name           String
   category       String
   totalStock     Int
   availableStock Int
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  status         InventoryItemStatus @default(IN_STOCK)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   requests       Request[]
+  units          UnitItem[]
+}
+
+model UnitItem {
+  id            Int            @id @default(autoincrement())
+  status        UnitStatus     @default(IN_STOCK)
+  retiredReason RetiredReason?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  unit          InventoryItem  @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  unitId        Int
+  assigned      User?          @relation(fields: [assignedId], references: [id])
+  assignedId    Int?
 }
 
 model Request {

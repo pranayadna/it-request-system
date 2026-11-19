@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/db'
-import { ApprovalForm } from './ApprovalForm'
+import { ApprovalForm } from '../dashboard/manager/ApprovalForm'
 
 export default async function ManagerDashboard() {
   const session = await auth()

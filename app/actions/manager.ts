@@ -72,8 +72,8 @@ export async function updateRequestStatus(formData: FormData) {
     })
 
     // 5. Revalidate paths for both the manager and the employee
-    revalidatePath('/manager')
-    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/manager')
+    // revalidatePath('/dashboard')
 
     return { success: `Request successfully ${newStatus.toLowerCase()}!` }
   } catch (error) {
