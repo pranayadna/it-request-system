@@ -145,6 +145,8 @@ export default function LoginPage() {
       }
 
       router.push("/dashboard");
+      // Root layout (Header) isn't re-rendered on client navigation; refresh so it picks up the new session
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
       // setIsLoading(false); // prevent user clicking multiple times, but trade off continue loading while error happened
