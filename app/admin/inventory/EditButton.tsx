@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { InventoryItem } from "@/app/generated/prisma/client";
+import type { InventoryItem } from "@/app/generated/prisma/client";
 import { EditForm } from "./EditForm";
 
 interface EditButtonProps {

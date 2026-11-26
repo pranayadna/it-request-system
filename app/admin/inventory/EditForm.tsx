@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { updateInventoryItem } from "@/app/actions/inventory";
-import { InventoryItem } from "@/app/generated/prisma/client";
+import { updateInventoryItem } from "@/lib/actions/inventory";
+import type { InventoryItem } from "@/app/generated/prisma/client";
 import ConfirmModal from "./ConfirmModal";
 
 interface EditFormProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteInventoryItem } from "@/app/actions/inventory";
+import { deleteInventoryItem } from "@/lib/actions/inventory";
 import ConfirmModal from "./ConfirmModal";
 
 interface DeleteButtonProps {

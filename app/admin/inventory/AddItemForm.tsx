@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addInventoryItem } from "@/app/actions/inventory";
+import { addInventoryItem } from "@/lib/actions/inventory";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

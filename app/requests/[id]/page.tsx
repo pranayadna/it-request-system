@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getRequestDetails } from "@/app/actions/request";
+import { getRequestDetails } from "@/lib/actions/request";
 import { notFound } from "next/navigation";
 
 export default async function RequestDetailPage({

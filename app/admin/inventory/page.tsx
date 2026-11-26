@@ -1,4 +1,4 @@
-import { getInventoryItems } from "@/app/actions/inventory";
+import { getInventoryItems } from "@/lib/actions/inventory";
 import { AddItemForm } from "./AddItemForm";
 import { DeleteButton } from "./DeleteButton";
 import { EditButton } from "./EditButton";
