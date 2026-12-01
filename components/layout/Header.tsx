@@ -22,6 +22,14 @@ export default function Header({ session, onSignOut }: HeaderProps) {
   const pathname = usePathname();
   const role = session.user.role;
   const username = session.user.name;
+  const isManagerOrITAdmin = role === "MANAGER" || role === "IT_ADMIN";
+
+  // Employee pages always use the white header, even for managers / IT admins
+  const whiteHeaderRoutes = ["/catalog", "/my-requests"];
+  const isWhiteHeaderRoute = whiteHeaderRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+  const isDarkHeader = isManagerOrITAdmin && !isWhiteHeaderRoute;
 
   const filteredNavigation = navigation.filter((item) =>
     item.roles.includes(role),
@@ -36,10 +44,14 @@ export default function Header({ session, onSignOut }: HeaderProps) {
   // const isManager = activeRole ? managerMenus : employeeMenus;
 
   return (
-    <header className="flex justify-between p-6 flex-wrap bg-white border-b-2 border-b-stone-200">
+    <header
+      className={`flex justify-between p-6 flex-wrap ${isDarkHeader ? "bg-gray-900" : "bg-white"} border-b-2 border-b-stone-200`}
+    >
       <div className="flex items-center gap-7">
         <div className="flex items-center gap-2.5">
-          <div className="bg-gray-900 w-8 h-8 flex justify-center items-center rounded-lg">
+          <div
+            className={`${isDarkHeader ? "bg-white" : "bg-gray-900"} w-8 h-8 flex justify-center items-center rounded-lg`}
+          >
             <svg
               height="18"
               width="18"
@@ -48,7 +60,7 @@ export default function Header({ session, onSignOut }: HeaderProps) {
             >
               <g
                 fill="none"
-                stroke="#FFF"
+                stroke={`${isDarkHeader ? "#000" : "#FFF"}`}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="2"
@@ -60,7 +72,22 @@ export default function Header({ session, onSignOut }: HeaderProps) {
             </svg>
           </div>
 
-          <h1 className="font-bold text-base text-gray-900">Kit Desk</h1>
+          <h1
+            className={`font-bold text-base ${isDarkHeader ? "text-white" : "text-gray-900"}`}
+          >
+            Kit Desk
+          </h1>
+
+          {role === "MANAGER" && (
+            <div className="bg-gray-800 text-stone-300 px-2 py-1 font-medium text-xs rounded-md">
+              MANAGER
+            </div>
+          )}
+          {role === "IT_ADMIN" && (
+            <div className="bg-gray-800 text-stone-300 px-2 py-1 font-medium text-xs rounded-md">
+              IT ADMIN
+            </div>
+          )}
         </div>
 
         <nav>
@@ -77,7 +104,11 @@ export default function Header({ session, onSignOut }: HeaderProps) {
                       )}
                     <Link
                       href={link.href}
-                      className={`${isActive ? "underline decoration-gray-900 decoration-2 underline-offset-8 text-gray-900" : "text-stone-400 hover:text-gray-900"}`}
+                      className={
+                        isActive
+                          ? `underline decoration-2 underline-offset-8 ${isDarkHeader ? "decoration-white text-white" : "decoration-gray-900 text-gray-900"}`
+                          : `text-stone-400 ${isDarkHeader ? "hover:text-white" : "hover:text-gray-900"}`
+                      }
                     >
                       {link.name}
                     </Link>

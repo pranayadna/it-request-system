@@ -23,7 +23,7 @@ export const navigation = [
   },
   {
     name: "Approvals",
-    href: "/approval",
+    href: "/approvals",
     roles: [Role.MANAGER],
   },
   // {

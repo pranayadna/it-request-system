@@ -1,12 +1,11 @@
 "use client";
 
 import ItemCard from "./ItemCard";
-import { InventoryItem, Prisma } from "@/app/generated/prisma/client";
+import type { InventoryItem } from "@/app/generated/prisma/client";
+import type { RequestWithItem } from "@/lib/types";
 import RequestCard from "./RequestCard";
 import { useState } from "react";
 import ActiveRequestsCard from "./ActiveRequestsCard";
-
-type RequestWithItem = Prisma.RequestGetPayload<{ include: { item: true } }>;
 
 interface CatalogClientProps {
   inventoryItems: InventoryItem[];
@@ -19,8 +18,6 @@ export default function CatalogClient({
 }: CatalogClientProps) {
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [createdRequestId, setCreatedRequestId] = useState<number | null>(null);
-
-  
 
   const handleRequestSuccess = (requestId: number) => {
     setCreatedRequestId(requestId);
