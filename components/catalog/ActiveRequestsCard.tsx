@@ -1,55 +1,20 @@
-import { Prisma } from "@/app/generated/prisma/client";
-import { RequestStatus } from "@/app/generated/prisma/client";
 import ActiveRequest from "./ActiveRequest";
-
-type RequestWithItem = Prisma.RequestGetPayload<{ include: { item: true } }>;
+import {
+  STATUS_CONFIG,
+  STATUS_MESSAGES,
+  type StatusMessages,
+} from "@/lib/utils";
+import type { RequestWithItem } from "@/lib/types";
 
 interface ActiveRequestsCardProps {
   requests: RequestWithItem[];
+  // Override the message for specific statuses; the rest use the defaults
+  messages?: Partial<StatusMessages>;
 }
-
-const formatDate = (date: Date | string) =>
-  new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-const STATUS_CONFIG: Record<
-  RequestStatus,
-  {
-    label: string;
-    badge: string;
-    message: (request: RequestWithItem) => string;
-  }
-> = {
-  PENDING_MANAGER: {
-    label: "Pending",
-    badge: "bg-orange-100 text-orange-900",
-    message: () => "Waiting for manager approval.",
-  },
-  APPROVED: {
-    label: "Approved",
-    badge: "bg-blue-100 text-blue-900",
-    message: () => "Approved by your manager. IT is preparing it for pickup.",
-  },
-  REJECTED: {
-    label: "Rejected",
-    badge: "bg-red-100 text-red-900",
-    message(r) {
-      return r.justification;
-    },
-  },
-  FULFILLED: {
-    label: "Fulfilled",
-    badge: "bg-green-100 text-green-900",
-    message: (r) =>
-      `Picked up from the IT desk on ${formatDate(r.createdAt)}. Asset tag KD-${r.id}${r.item.id}.`,
-  },
-};
 
 export default function ActiveRequestsCard({
   requests,
+  messages,
 }: ActiveRequestsCardProps) {
   const statusOpen = requests.filter(
     (request) =>
@@ -75,10 +40,12 @@ export default function ActiveRequestsCard({
         </div>
       </div>
 
-      <div className="max-h-100 overflow-y-auto space-y-3 pr-2">
+      <div className="max-h-100 overflow-y-auto space-y-3 pr-2 scrollbar-thin [scrollbar-color:transparent_transparent] hover:[scrollbar-color:rgb(0_0_0/0.3)_transparent]">
         {/* Broken down into new component */}
         {requests.map((request) => {
-          const { label, badge, message } = STATUS_CONFIG[request.status];
+          const { label, badge } = STATUS_CONFIG[request.status];
+          const message =
+            messages?.[request.status] ?? STATUS_MESSAGES[request.status];
 
           return (
             <ActiveRequest

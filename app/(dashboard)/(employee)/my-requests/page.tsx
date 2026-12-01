@@ -1,30 +1,48 @@
 import { RequestStatus } from "@/app/generated/prisma/enums";
 import PageTitle from "@/components/layout/PageTitle";
 import { Card, CardTitle, CardHeader, CardContent } from "@/components/ui/card";
-import { getRequestsTotal } from "@/lib/data/employee";
+import { getRequests, getRequestsTotal } from "@/lib/data/employee";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import ActiveRequestsCard from "@/components/catalog/ActiveRequestsCard";
+import MonitorIcon from "@/components/icon/MonitorIcon";
+import { Badge } from "@/components/ui/badge";
+import {
+  formatDate,
+  getCategoryIcon,
+  statsCards,
+  STATUS_CONFIG,
+  STATUS_SHORT_MESSAGES,
+} from "@/lib/utils";
+import RequestDetailsCard from "@/components/my-request/RequestDetailsCard";
+import SuccessIcon from "@/components/icon/CheckmarkIcon";
+import { request } from "http";
+import MyRequestClient from "@/components/my-request/MyRequestClient";
+import CardList from "@/components/CardList";
 
-const stats: { status: RequestStatus; label: string; style: string }[] = [
-  {
-    status: "PENDING_MANAGER",
-    label: "Waiting for Approval",
-    style: "text-[#9A3A0C]",
-  },
-  {
-    status: "APPROVED",
-    label: "Approved, being prepared",
-    style: "text-[#22367E]",
-  },
-  { status: "FULFILLED", label: "Fulfilled", style: "text-[#1C5531]" },
-  { status: "REJECTED", label: "Rejected", style: "text-[#8E1F1F]" },
+const items = [
+  { id: 1, name: "MacBook Pro 16", category: "Laptop", stock: 5 },
+  { id: 2, name: "Samsung Galaxy A57", category: "Phone", stock: 7 },
+  { id: 3, name: "Dell Monitor", category: "Monitor", stock: 10 },
 ];
 
 export default async function Page() {
   // console.log(stats.map(async (s) => 1)), this return promises
 
   // use this to avoid return promises inside jsx
-  const totals = await Promise.all(
-    stats.map((s) => getRequestsTotal(s.status)),
+  const requestStats = await Promise.all(
+    statsCards.map((s) => getRequestsTotal(s.status)),
   );
+
+  const requests = await getRequests();
+
+  console.log("requests details:", requests);
 
   return (
     <main>
@@ -35,22 +53,9 @@ export default async function Page() {
         buttonHref="/catalog"
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mx-6">
-        {stats.map((s, i) => {
-          return (
-            <Card key={s.label} className="overflow-hidden gap-0">
-              <CardHeader className="mb-1">
-                <CardTitle className="text-xs text-[#34363D] font-normal">
-                  {s.label}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className={`font-bold text-[26px] ${s.style}`}>
-                {totals[i]}
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      <CardList stats={requestStats} />
+
+      <MyRequestClient requests={requests} />
     </main>
   );
 }

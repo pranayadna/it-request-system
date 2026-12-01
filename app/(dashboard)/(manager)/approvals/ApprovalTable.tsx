@@ -1,12 +1,35 @@
 "use client";
 
-import { ApprovalForm } from "./ApprovalForm";
-
 import { useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { cn, formatDate, getCategoryIcon, STATUS_CONFIG } from "@/lib/utils";
+import { ApprovalForm } from "./ApprovalForm";
+import { Button } from "@/components/ui/button";
+import type { RequestStatus } from "@/app/generated/prisma/enums";
+import type { RequestWithDetails } from "@/lib/types";
 
-export function ApprovalTable({ approvalRequests }) {
+// Short status text from the manager's point of view
+const MANAGER_SHORT_MESSAGES: Record<RequestStatus, string> = {
+  PENDING_MANAGER: "Needs your review",
+  APPROVED: "Waiting for IT",
+  REJECTED: "You rejected it",
+  FULFILLED: "Handed over",
+};
+
+export function ApprovalTable({
+  approvalRequests,
+}: {
+  approvalRequests: RequestWithDetails[];
+}) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
 
   // Derive from fresh props so the form sees the updated status after revalidatePath
   const selectedRequest =
@@ -15,138 +38,135 @@ export function ApprovalTable({ approvalRequests }) {
     approvalRequests.find((r) => r.status === "PENDING_MANAGER") ??
     approvalRequests[0];
 
-  // console.log("newest request:", approvalRequests[0]);
-
-  // const approveColumns = [
-  //   {
-  //     header: "Request",
-  //     accessor: "employee.name",
-  //   },
-  //   {
-  //     header: "Requester",
-  //     accessor: "item.name",
-  //   },
-  //   {
-  //     header: "Status",
-  //     accessor: "status",
-  //   },
-  //   {
-  //     header: "Action",
-  //     render: (item) => (
-  //       <>
-  //         <button
-  //           onClick={() => {
-  //             setIsOpen(true);
-  //             setSelectedId(request.id);
-  //           }}
-  //           className={`rounded-2xl px-3 py-1 text-sm bg-white border-2 font-semibold`}
-  //         >
-  //           Reject
-  //         </button>
-  //         <button
-  //           onClick={() => {
-  //             setIsOpen(true);
-  //             setSelectedId(request.id);
-  //           }}
-  //           className={`rounded-2xl px-3 py-1 text-sm bg-white border-2 font-semibold`}
-  //         >
-  //           Details
-  //         </button>
-  //       </>
-  //     ),
-  //   },
-  // ];
+  if (approvalRequests.length === 0) {
+    return (
+      <div className="mx-6 mt-6 rounded-xl border border-stone-200 bg-white p-6 text-sm text-gray-500">
+        No requests from your team yet.
+      </div>
+    );
+  }
 
   return (
-    <>
-      <table className="w-full border-collapse border border-gray-300">
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="border border-gray-300 px-4 py-2 text-left">
-              Request
-            </th>
-            <th className="border border-gray-300 px-4 py-2 text-left">
-              Requester
-            </th>
-            <th className="border border-gray-300 px-4 py-2 text-left">Item</th>
-            <th className="border border-gray-300 px-4 py-2 text-left">
-              Status
-            </th>
-            <th className="border border-gray-300 px-4 py-2 text-left">
-              Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {approvalRequests.map((request) => (
-            <tr key={request.id} className="hover:bg-gray-50">
-              <td className="border border-gray-300 px-4 py-2">{request.id}</td>
-              <td className="border border-gray-300 px-4 py-2">
-                {request.employee.name}
-              </td>
-              <td className="border border-gray-300 px-4 py-2">
-                {request.item.name}
-              </td>
-              <td className="border border-gray-300 px-4 py-2">
-                {request.status}
-              </td>
-              <td className="flex flex-row-reverse gap-2 border border-gray-300 px-4 py-2">
-                {request.status === "PENDING_MANAGER" && (
-                  <>
-                    <button
-                      onClick={() => {
-                        setIsOpen(true);
-                        setSelectedId(request.id);
-                      }}
-                      className={`rounded-2xl px-3 py-1 text-sm bg-[#2B4BB9] text-white font-semibold`}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsOpen(true);
-                        setSelectedId(request.id);
-                      }}
-                      className={`rounded-2xl px-3 py-1 text-sm bg-white border-2 font-semibold`}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-                <div className="flex items-center gap-2">
-                  {request.status === "APPROVED" && <p>Waiting for IT</p>}
-                  <button
-                    onClick={() => {
-                      setIsOpen(true);
-                      setSelectedId(request.id);
-                    }}
-                    className={`rounded-2xl px-3 py-1 text-sm bg-white border-2 font-semibold`}
+    <div className="flex gap-6 px-6 mt-6">
+      <div className="relative flex-1 min-w-0">
+        <div className="bg-white border border-stone-200 rounded-xl absolute inset-0 h-fit overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-stone-200 bg-stone-50 hover:bg-stone-50">
+                {["Request", "Requester", "Item", "Status"].map((label) => (
+                  <TableHead
+                    key={label}
+                    className="h-10 px-4 text-[11px] font-semibold uppercase tracking-wide text-gray-500"
                   >
-                    Details
-                  </button>
-                </div>
-              </td>
-              {/*  <td className="border border-gray-300 px-4 py-2">
-                            {new Date(req.createdAt).toLocaleDateString()}
-                          </td>
-                          <td className="border border-gray-300 px-4 py-2">
-                            <Link
-                              href={`/requests/${req.id}`}
-                              className="text-blue-600 hover:underline"
+                    {label}
+                  </TableHead>
+                ))}
+                <TableHead className="h-10 px-4 text-right text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                  Action
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {approvalRequests.map((request) => {
+                const Icon = getCategoryIcon(request.item.category);
+                const isSelected = request.id === selectedRequest?.id;
+                const isPending = request.status === "PENDING_MANAGER";
+
+                return (
+                  <TableRow
+                    key={request.id}
+                    onClick={() => setSelectedId(request.id)}
+                    data-state={isSelected ? "selected" : undefined}
+                    className={cn(
+                      "cursor-pointer border-stone-100 [&>td]:px-4 [&>td]:py-3",
+                      // Left accent on the selected row
+                      "[&>td:first-child]:border-l-2 [&>td:first-child]:border-l-transparent",
+                      isSelected &&
+                        "bg-blue-50/60 hover:bg-blue-50/60 data-[state=selected]:bg-blue-50/60 [&>td:first-child]:border-l-blue-500",
+                    )}
+                  >
+                    <TableCell>
+                      <p className="text-sm font-medium text-gray-900">
+                        REQ-{request.id}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {formatDate(request.createdAt)}
+                      </p>
+                    </TableCell>
+
+                    <TableCell>
+                      <p className="text-sm font-medium text-gray-900">
+                        {request.employee.name}
+                      </p>
+                    </TableCell>
+
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F2F4]">
+                          <Icon />
+                        </div>
+                        <span className="text-sm text-[#4A4C52]">
+                          {request.item.name}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell>
+                      <div className="flex flex-col items-start gap-1">
+                        <Badge className={STATUS_CONFIG[request.status].badge}>
+                          {STATUS_CONFIG[request.status].label}
+                        </Badge>
+                        <span className="text-[11px] text-gray-500">
+                          {MANAGER_SHORT_MESSAGES[request.status]}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="text-right">
+                      {/* Approve/Reject need a comment, so they open the side form */}
+                      <div className="inline-flex gap-1.5">
+                        {isPending && (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setSelectedId(request.id)}
                             >
-                              {req.item.name}
-                            </Link>
-                          </td>*/}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="mt-6 flex items-start gap-6">
-        {/* {isOpen && <RequestForm selectedItem={selectedItem} />} */}
-
-        <ApprovalForm key={selectedRequest.id} request={selectedRequest} />
+                              Approve
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setSelectedId(request.id)}
+                            >
+                              Reject
+                            </Button>
+                          </>
+                        )}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setSelectedId(request.id)}
+                        >
+                          Details
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       </div>
-    </>
+
+      <aside className="w-85 shrink-0">
+        {selectedRequest && (
+          <ApprovalForm key={selectedRequest.id} request={selectedRequest} />
+        )}
+      </aside>
+    </div>
   );
 }

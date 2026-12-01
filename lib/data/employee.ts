@@ -31,7 +31,7 @@ export async function getRequests() {
 
     const requests = await prisma.request.findMany({
       where: { employeeId: employeeId },
-      include: { item: true },
+      include: { item: true, requestHistories: true },
       orderBy: { createdAt: "desc" },
     });
 
@@ -57,8 +57,6 @@ export async function getRequestsTotal(status: RequestStatus) {
       // include: { item: true },
       // orderBy: { createdAt: "desc" },
     });
-
-    console.log("requests total:", requests);
 
     return requests.length;
   } catch (error) {

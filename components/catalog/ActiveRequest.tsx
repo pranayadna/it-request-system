@@ -1,8 +1,7 @@
 import { Badge } from "../ui/badge";
 import RejectedIcon from "../icon/RejectedIcon";
-import { Prisma } from "@/app/generated/prisma/client";
-
-type RequestWithItem = Prisma.RequestGetPayload<{ include: { item: true } }>;
+import { formatDate } from "@/lib/utils";
+import type { RequestWithItem } from "@/lib/types";
 
 interface ActiveRequestProps {
   request: RequestWithItem;
@@ -10,13 +9,6 @@ interface ActiveRequestProps {
   badge: string;
   message: (request: RequestWithItem) => string;
 }
-
-const formatDate = (date: Date | string) =>
-  new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 
 export default function ActiveRequest({
   request,
@@ -28,10 +20,10 @@ export default function ActiveRequest({
     <div key={request.id} className="border border-stone-200 rounded-xl p-4">
       <div className="flex justify-between">
         <div className="">
-          <h3 className="font-medium text-sm text-gray-900">
+          <h3 className="font-semibold text-sm text-gray-900">
             {request.item.name}
           </h3>
-          <p className="text-xs text-gray-600 font-medium">
+          <p className="text-xs text-gray-600 font-normal">
             REQ-{request.id} . {formatDate(request.createdAt)}
           </p>
         </div>
