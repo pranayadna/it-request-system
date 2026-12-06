@@ -1,5 +1,5 @@
 import { DefaultSession, DefaultUser } from "next-auth";
-import { Role } from "@prisma/client";
+import type { Role } from "@/app/generated/prisma/enums";
 // import { JWT } from "next-auth/jwt";
 
 declare module "next-auth" {
@@ -19,7 +19,7 @@ declare module "next-auth" {
 }
 
 // 3. Extend the JWT type
-declare module "next-auth/jwt" {
+declare module "@auth/core/jwt" {
   interface JWT {
     id: string;
     role: Role;

@@ -12,7 +12,7 @@ export default async function AdminInventoryPage() {
       <h1 className="mb-6 text-2xl font-bold">Manage Inventory</h1>
 
       {/* Pass the items down to the client component */}
-      <AddItemForm initialItems={items} />
+      <AddItemForm />
 
       {/* Display the items in a table */}
       <div className="mt-8">

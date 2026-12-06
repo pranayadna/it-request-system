@@ -5,7 +5,7 @@ import { createRequest } from "@/lib/actions/request";
 import { getAvailableItems } from "@/lib/actions/inventory";
 import type { InventoryItem } from "@/app/generated/prisma/client";
 
-export function RequestForm({ selectedItem }) {
+export function RequestForm({ selectedItem }: { selectedItem: InventoryItem }) {
   // const [items, setItems] = useState<InventoryItem[]>([]);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<any>(null);
@@ -30,7 +30,7 @@ export function RequestForm({ selectedItem }) {
 
     try {
       const formData = new FormData(form);
-      formData.set("itemId", selectedItem.id);
+      formData.set("itemId", String(selectedItem.id));
       const result = await createRequest(formData);
 
       if (result.error) {

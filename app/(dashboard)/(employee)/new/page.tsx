@@ -65,7 +65,11 @@ export default function Employee() {
             Stock updates as items are handed out.
           </p>
         </div> */}
-        <PageTitle />
+        <PageTitle
+          eyebrow="EQUIPMENT CATALOG"
+          title="What do you need?"
+          description="Requests go to your manager first, then IT prepares the device. Stock updates as items are handed out."
+        />
 
         {/* Notification */}
         <div className="flex items-center text-sm text-white gap-2.5 bg-gray-900 px-4 py-3 mb-5 mx-6 rounded-xl ">

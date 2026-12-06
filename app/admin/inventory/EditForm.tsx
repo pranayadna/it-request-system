@@ -14,10 +14,10 @@ export function EditForm({ item, onClose }: EditFormProps) {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState(null);
+  const [formData, setFormData] = useState<FormData | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formData = new FormData(e.currentTarget);
@@ -26,7 +26,7 @@ export function EditForm({ item, onClose }: EditFormProps) {
     setShowConfirm(true);
   };
 
-  const handleConfirm = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleConfirm = async () => {
     if (!formData) return;
 
     setIsLoading(true);

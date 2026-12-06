@@ -1,4 +1,4 @@
-export default function CheckmarkIcon({ fill }) {
+export default function CheckmarkIcon({ fill }: { fill?: string }) {
   return (
     <svg
       height="18"

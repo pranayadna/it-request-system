@@ -4,9 +4,17 @@ import { useState } from "react";
 import { RequestForm } from "./RequestForm";
 import { EmployeeRequests } from "./EmployeeRequests";
 import Table from "@/components/Table";
+import type { InventoryItem } from "@/app/generated/prisma/client";
+import type { RequestWithItem } from "@/lib/types";
 
-export function EquipmentTable({ inventoryItems, requests }) {
-  const [selectedItem, setSelectedItem] = useState("");
+export function EquipmentTable({
+  inventoryItems,
+  requests,
+}: {
+  inventoryItems: InventoryItem[];
+  requests: RequestWithItem[];
+}) {
+  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const inventoryColumns = [
@@ -24,7 +32,7 @@ export function EquipmentTable({ inventoryItems, requests }) {
     },
     {
       header: "Action",
-      render: (item) => (
+      render: (item: InventoryItem) => (
         <button
           onClick={() => {
             setIsOpen(true);
@@ -40,10 +48,14 @@ export function EquipmentTable({ inventoryItems, requests }) {
 
   return (
     <>
-      <Table data={inventoryItems} columns={inventoryColumns} />
+      <Table
+        data={inventoryItems}
+        columns={inventoryColumns}
+        getRowId={(item) => item.id}
+      />
 
       <div className="mt-6 flex items-start gap-6">
-        {isOpen && <RequestForm selectedItem={selectedItem} />}
+        {isOpen && selectedItem && <RequestForm selectedItem={selectedItem} />}
         <EmployeeRequests requests={requests} />
       </div>
 

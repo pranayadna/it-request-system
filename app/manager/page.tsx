@@ -18,6 +18,7 @@ export default async function ManagerDashboard() {
     include: {
       employee: true,
       item: true,
+      requestHistories: true,
     },
     orderBy: { createdAt: "asc" }, // Oldest first
   });
@@ -61,7 +62,7 @@ export default async function ManagerDashboard() {
               </div>
 
               {/* Pass the request to the client component for the form */}
-              <ApprovalForm requestId={req.id} />
+              <ApprovalForm request={req} />
             </div>
           ))}
         </div>
