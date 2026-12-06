@@ -1,6 +1,8 @@
 import PageTitle from "@/components/layout/PageTitle";
 import CatalogList from "@/components/catalog/CatalogList";
 
+export const dynamic = "force-dynamic";
+
 export default async function Page() {
   return (
     <>

@@ -4,6 +4,8 @@ import { statsCards } from "@/lib/utils";
 import MyRequestClient from "@/components/my-request/MyRequestClient";
 import CardList from "@/components/CardList";
 
+export const dynamic = "force-dynamic";
+
 export default async function Page() {
   const [requestStats, requests] = await Promise.all([
     Promise.all(statsCards.map((s) => getRequestsTotal(s.status))),
