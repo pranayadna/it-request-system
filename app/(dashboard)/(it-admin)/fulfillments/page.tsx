@@ -1,7 +1,6 @@
-import { ApprovalTable } from "@/app/(dashboard)/(manager)/approvals/ApprovalTable";
+import PageTitle from "@/components/layout/PageTitle";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FulfillTable } from "./FulfillTable";
 
@@ -16,34 +15,8 @@ export default async function ITAdminDashboard() {
     redirect("/unauthorized");
   }
 
-  //   const managerId = parseInt(session.user.id, 10);
-
-  //   const employee = await prisma.user.findUnique({
-  //     where: { id: employeeId },
-  //     select: {managerId: true}
-  //   });
-
-  //   console.log("employee:", employee);
-
-  //   const managerId = parseInt(employee?.managerId , 10);
-
-  //   const manager = await prisma.user.findUnique({
-  //     where: { id: employee?.id },
-  //     include: {
-  //         // members: true,
-  //       members: {
-  //         include: { requests: true },
-  //       },
-  //     },
-  //   });
-
   const fulfillRequests = await prisma.request.findMany({
-    where: {
-      //   employee: {
-      //     managerId: managerId,
-      //   },
-      status: "APPROVED",
-    },
+    where: { status: "APPROVED" },
     include: {
       employee: true,
       item: true,
@@ -52,24 +25,11 @@ export default async function ITAdminDashboard() {
     orderBy: { createdAt: "desc" },
   });
 
-  console.log("fulfill requests:", fulfillRequests);
-
   return (
-    <div className="">
-      {/* <Header /> */}
+    <main>
+      <PageTitle eyebrow="APPROVED REQUESTS" title="Fulfillment queue" />
 
-      <div className="p-8">
-        <div className="flex justify-between">
-          <h2 className="mb-4 text-xl font-semibold">Fulfillment queue</h2>
-        </div>
-        {fulfillRequests.length === 0 ? (
-          <p className="text-gray-500">
-            There&apos;re no approve request that&apos;s need to be fulfill.
-          </p>
-        ) : (
-          <FulfillTable request={fulfillRequests} />
-        )}
-      </div>
-    </div>
+      <FulfillTable requests={fulfillRequests} />
+    </main>
   );
 }

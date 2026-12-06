@@ -1,5 +1,6 @@
 import { auth, signOut } from "@/lib/auth";
-import Header from "../../components/layout/Header";
+import Header from "@/components/layout/Header";
+import BottomNav from "@/components/layout/BottomNav";
 import { redirect } from "next/navigation";
 
 type DashboardLayoutProps = {
@@ -19,7 +20,11 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
   return (
     <>
       <Header session={session} onSignOut={handleSignOut} />
-      <main className="h-full mb-16">{children}</main>
+      {/* Bottom padding keeps content clear of the mobile tab bar */}
+      <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16">
+        {children}
+      </main>
+      <BottomNav role={session.user.role} />
     </>
   );
 }

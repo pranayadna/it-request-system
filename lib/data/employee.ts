@@ -31,7 +31,10 @@ export async function getRequests() {
 
     const requests = await prisma.request.findMany({
       where: { employeeId: employeeId },
-      include: { item: true, requestHistories: true },
+      include: {
+        item: true,
+        requestHistories: { orderBy: { createdAt: "asc" } },
+      },
       orderBy: { createdAt: "desc" },
     });
 

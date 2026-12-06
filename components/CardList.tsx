@@ -18,7 +18,7 @@ export default function CardList({
     .filter((card) => rejected || card.status !== "REJECTED");
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mx-6">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mx-4 lg:mx-6">
       {cards.map((s, i) => (
         <Card key={s.label} className="overflow-hidden gap-0">
           <CardHeader className="mb-1">

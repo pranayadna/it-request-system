@@ -1,57 +1,56 @@
 "use client";
 
+import Link from "next/link";
 import RequestForm from "@/components/catalog/RequestForm";
-// import ItemCard from "./ItemCard";
-// import { useState } from "react";
 import { InventoryItem } from "@/app/generated/prisma/client";
 
 interface RequestCardProps {
   selectedItem: InventoryItem | null;
   createdRequestId: number | null;
-  //   setSelectedItem: (selectedItem: InventoryItem) => void;
   handleSelect: (selectedItem: InventoryItem | null) => void;
   handleRequestSuccess: (createdRequestId: number) => void;
-  //   handleRequestSuccess:
 }
 
 export default function RequestCard({
   selectedItem,
   createdRequestId,
-  //   setSelectedItem,
   handleSelect,
   handleRequestSuccess,
 }: RequestCardProps) {
   return (
-    <div className="bg-white rounded-xl border border-stone-200 p-5 mb-5">
-      <h2 className="text-base leading-snug font-medium text-gray-900 mb-2">
-        New Request
-      </h2>
-      {!selectedItem && (
-        <p className="text-sm text-gray-600">
+    <div className="rounded-[10px] border border-[#E3E3DF] bg-white p-5">
+      <h2 className="mb-2.5 text-sm font-semibold text-[#17181C]">New request</h2>
+
+      {selectedItem ? (
+        <RequestForm
+          // Remount when the item changes so the form resets
+          key={selectedItem.id}
+          itemName={selectedItem.name}
+          itemId={selectedItem.id}
+          onSelect={handleSelect}
+          onSuccess={handleRequestSuccess}
+        />
+      ) : (
+        <p className="text-xs leading-normal text-[#55575E]">
           Pick an item from the catalog to start a request.
         </p>
       )}
 
-      {
-        selectedItem && (
-          <RequestForm
-            itemName={selectedItem?.name}
-            itemId={selectedItem?.id}
-            onSelect={handleSelect}
-            onSuccess={handleRequestSuccess}
-          />
-        )
-        //   ) :
-      }
-      {createdRequestId && (
-        <div className="bg-[#E9F5EC] rounded-xl border border-stone-200 p-5 my-5">
-          <h2 className="text-base leading-snug font-medium text-gray-900 mb-2">
+      {createdRequestId && !selectedItem && (
+        <div
+          role="status"
+          className="mt-3 flex flex-col gap-1 rounded-lg bg-[#E9F5EC] px-3 py-2.5"
+        >
+          <span className="text-xs font-semibold text-[#1C5531]">
             Request REQ-{createdRequestId} sent
-          </h2>
-          <p className="text-sm text-gray-600">
+          </span>
+          <span className="text-[11px] leading-snug text-[#34363D]">
             It&apos;s waiting for your manager to approve. You can follow it in{" "}
-            <span className="text-blue-500 underline">My requests</span>.
-          </p>
+            <Link href="/my-requests" className="font-medium text-[#2B4BB9] underline">
+              My requests
+            </Link>
+            .
+          </span>
         </div>
       )}
     </div>

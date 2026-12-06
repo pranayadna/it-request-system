@@ -80,6 +80,7 @@ export async function fulfillRequest(formData: FormData) {
 
     // 5. Revalidate paths
     revalidatePath('/admin/requests')
+    revalidatePath('/fulfillments')
     revalidatePath('/dashboard') // So the employee sees it's fulfilled
 
     return { success: 'Request fulfilled and inventory updated!' }

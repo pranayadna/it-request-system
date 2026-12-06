@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { InventoryNewItemForm } from "./InventoryNewItemForm";
 
 export function AddItemButton() {
@@ -8,13 +9,14 @@ export function AddItemButton() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        size="lg"
+        className="h-11 w-full bg-[#2B4BB9] sm:w-fit lg:h-9"
         onClick={() => setIsOpen(true)}
-        className="rounded bg-blue-500 px-3 py-1 text-sm text-white hover:bg-blue-600"
       >
         + Add Item
-      </button>
+      </Button>
 
       {isOpen && <InventoryNewItemForm onClose={() => setIsOpen(false)} />}
     </>

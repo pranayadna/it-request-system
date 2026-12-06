@@ -40,8 +40,8 @@ export function InventoryNewItemForm({ onClose }: InventoryNewItemFormProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50">
-      <div className="w-full max-w-md rounded-lg bg-white p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50 p-4">
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-5 sm:p-6">
         <h2 className="mb-4 text-xl font-bold">Inventory new item</h2>
 
         {message && (

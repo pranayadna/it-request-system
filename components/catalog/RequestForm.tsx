@@ -12,7 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { InventoryItem } from "@/app/generated/prisma/client";
 import { useState } from "react";
 import { createRequest } from "@/lib/actions/request";
@@ -31,8 +30,6 @@ export default function RequestForm({
   onSelect,
   onSuccess,
 }: RequestFormProps) {
-  const [message, setMessage] = useState("");
-  const [errors, setErrors] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<RequestFormValues>({
@@ -44,85 +41,79 @@ export default function RequestForm({
     },
   });
 
-  // function onSubmit(values: RequestFormValues) {
   async function onSubmit(values: RequestFormValues) {
     setIsLoading(true);
-    setMessage("");
-    setErrors(null);
 
     try {
       const formData = new FormData();
-
       formData.set("itemId", itemId.toString());
       formData.set("itemName", values.itemName);
-      // formData.set("quantity", values.quantity.toString());
       formData.set("justification", values.justification);
 
       const result = await createRequest(formData);
 
       if (result.error) {
-        // setErrors(result.error);
-        toast.error("Failed to submit request");
+        toast.error(result.error);
       } else if (result.success) {
-        // setMessage(result.success);
-        toast.success("Request submitted successfully");
+        toast.success(`Request REQ-${result.requestId} sent to your manager`, {
+          description: `${itemName} · You'll be notified when it's approved or rejected.`,
+        });
         form.reset();
         onSuccess(result.requestId);
       }
     } catch {
-      // setErrors("Something went wrong. Please try again.");
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
   }
-  // }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="itemName"
-          render={({ field }) => (
-            <FormItem>
-              <FormControl>
-                <div className="text-sm font-medium text-gray-700 py-2">
-                  {field.value}
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3">
+        <p className="text-[15px] font-semibold text-[#17181C] lg:text-[13px]">
+          {itemName}
+        </p>
 
         <FormField
           control={form.control}
           name="justification"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Justification</FormLabel>
+            <FormItem className="gap-1.5">
+              <FormLabel className="text-xs font-semibold lg:text-[11px]">
+                Reason
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Explain why you need this equipment..."
+                  placeholder="Why do you need it?"
+                  className="min-h-24 rounded-md border-[#CFCFCA] bg-white text-[15px] lg:min-h-16 lg:text-xs"
                   {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[11px]" />
             </FormItem>
           )}
         />
 
-        <Button type="submit">
-          {isLoading && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-          )}
-
-          {isLoading ? "Submitting..." : "Submit Request"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => onSelect(null)}>
-          Cancel
-        </Button>
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#2B4BB9] text-sm font-semibold text-white hover:bg-[#1E3690] disabled:opacity-70 lg:h-9.5 lg:rounded lg:text-xs"
+          >
+            {isLoading && (
+              <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            )}
+            {isLoading ? "Submitting..." : "Submit request"}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect(null)}
+            className="h-12 cursor-pointer rounded-md border border-[#DEDED9] bg-white px-4 text-sm font-medium hover:bg-[#F3F3F1] lg:h-9.5 lg:rounded lg:px-3.5 lg:text-xs"
+          >
+            Cancel
+          </button>
+        </div>
       </form>
     </Form>
   );

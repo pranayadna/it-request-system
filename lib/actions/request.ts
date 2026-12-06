@@ -80,7 +80,8 @@ export async function createRequest(formData: FormData) {
 
   // TODO F: Revalidate the employee's dashboard
   // Hint: revalidatePath('/dashboard')
-  revalidatePath("/dashboard/employee");
+  revalidatePath("/catalog");
+  revalidatePath("/my-requests");
 
   // TODO G: Return success
   return { success: "Request created succesfully!", requestId: newRequest.id };

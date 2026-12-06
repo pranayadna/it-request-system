@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import MobileSheet from "@/components/layout/MobileSheet";
 import {
   Table,
   TableBody,
@@ -30,6 +31,9 @@ export function ApprovalTable({
   approvalRequests: RequestWithDetails[];
 }) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Mobile only: the review form opens in a bottom sheet
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   // Derive from fresh props so the form sees the updated status after revalidatePath
   const selectedRequest =
@@ -40,15 +44,75 @@ export function ApprovalTable({
 
   if (approvalRequests.length === 0) {
     return (
-      <div className="mx-6 mt-6 rounded-xl border border-stone-200 bg-white p-6 text-sm text-gray-500">
+      <div className="mx-4 mt-6 rounded-xl border border-stone-200 bg-white p-6 text-sm text-gray-500 lg:mx-6">
         No requests from your team yet.
       </div>
     );
   }
 
   return (
-    <div className="flex gap-6 px-6 mt-6">
-      <div className="relative flex-1 min-w-0">
+    <div className="mt-6 flex gap-6 px-4 lg:px-6">
+      {/* Mobile: tappable cards; tapping opens the review sheet */}
+      <ul className="flex w-full flex-col gap-2.5 lg:hidden">
+        {approvalRequests.map((request) => {
+          const Icon = getCategoryIcon(request.item.category);
+          const isPending = request.status === "PENDING_MANAGER";
+
+          return (
+            <li key={request.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedId(request.id);
+                  setSheetOpen(true);
+                }}
+                className={cn(
+                  "flex w-full cursor-pointer flex-col gap-3 rounded-xl border bg-white p-3.5 text-left",
+                  isPending
+                    ? "border-l-[3px] border-stone-200 border-l-[#2B4BB9]"
+                    : "border-stone-200",
+                )}
+              >
+                <div className="flex w-full items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-gray-900">
+                      {request.employee.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      REQ-{request.id} . {formatDate(request.createdAt)}
+                    </p>
+                  </div>
+                  <Badge
+                    className={cn(STATUS_CONFIG[request.status].badge, "shrink-0")}
+                  >
+                    {STATUS_CONFIG[request.status].label}
+                  </Badge>
+                </div>
+
+                <div className="flex w-full items-center gap-3">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F2F4]">
+                    <Icon />
+                  </div>
+                  <span className="min-w-0 flex-1 truncate text-sm text-[#4A4C52]">
+                    {request.item.name}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs font-semibold",
+                      isPending ? "text-[#2B4BB9]" : "text-gray-500",
+                    )}
+                  >
+                    {isPending ? "Review →" : MANAGER_SHORT_MESSAGES[request.status]}
+                  </span>
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* lg and up: table + side panel */}
+      <div className="relative hidden min-w-0 flex-1 lg:block">
         <div className="bg-white border border-stone-200 rounded-xl absolute inset-0 h-fit overflow-hidden">
           <Table>
             <TableHeader>
@@ -162,11 +226,21 @@ export function ApprovalTable({
         </div>
       </div>
 
-      <aside className="w-85 shrink-0">
+      <aside className="hidden w-85 shrink-0 lg:block">
         {selectedRequest && (
           <ApprovalForm key={selectedRequest.id} request={selectedRequest} />
         )}
       </aside>
+
+      <MobileSheet
+        open={sheetOpen && !!selectedRequest}
+        onClose={closeSheet}
+        title="Review request"
+      >
+        {selectedRequest && (
+          <ApprovalForm key={selectedRequest.id} request={selectedRequest} />
+        )}
+      </MobileSheet>
     </div>
   );
 }
