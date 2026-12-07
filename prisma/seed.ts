@@ -2,50 +2,50 @@ import "dotenv/config";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/app/generated/prisma/client";
+import { UnitStatus } from "@/app/generated/prisma/client";
 import bcrypt from "bcrypt";
 
 const connectionString = `${process.env.DATABASE_URL}`;
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
+
 async function main() {
   console.log("🌱 Starting seed...");
 
   const hashedPassword = await bcrypt.hash("password123", 10);
 
   // 1. Create Users
-  // Hint: For now, you can use plain text passwords like "password123"
-  // since we are just testing locally. We will learn about hashing in the Auth step.
   const employee = await prisma.user.create({
     data: {
       name: "Alice Employee",
       email: "alice@company.com",
       passwordHash: hashedPassword,
-      role: "EMPLOYEE", // Notice how TypeScript autocompletes your Enum!
+      role: "EMPLOYEE",
     },
   });
 
-  // TODO: Create a MANAGER user (e.g., 'Bob Manager', 'bob@company.com')
   const manager = await prisma.user.create({
     data: {
       name: "Bob Manager",
       email: "bob@company.com",
       passwordHash: hashedPassword,
-      role: "MANAGER", // Notice how TypeScript autocompletes your Enum!
+      role: "MANAGER",
     },
   });
 
-  // TODO: Create an IT_ADMIN user (e.g., 'Charlie IT', 'charlie@company.com')
   const itAdmin = await prisma.user.create({
     data: {
       name: "Charlie IT",
       email: "charlie@company.com",
       passwordHash: hashedPassword,
-      role: "IT_ADMIN", // Notice how TypeScript autocompletes your Enum!
+      role: "IT_ADMIN",
     },
   });
 
-  // 2. Update/Upsert(Update/Insert) Inventory Items
+  console.log("✅ Users created");
+
+  // 2. Upsert Inventory Items
   const laptop = await prisma.inventoryItem.upsert({
     where: {
       id: 1,
@@ -56,12 +56,6 @@ async function main() {
       category: "Laptop",
       totalStock: 5,
       availableStock: 5,
-
-      units: {
-        create: {
-          status: "IN_STOCK",
-        },
-      },
     },
   });
 
@@ -75,12 +69,6 @@ async function main() {
       category: "Monitor",
       totalStock: 3,
       availableStock: 3,
-
-      units: {
-        create: {
-          status: "IN_STOCK",
-        },
-      },
     },
   });
 
@@ -90,79 +78,44 @@ async function main() {
     },
     update: {},
     create: {
-      name: 'Samsung Galaxy A57',
+      name: "Samsung Galaxy A57",
       category: "Smartphone",
       totalStock: 7,
       availableStock: 7,
-
-      units: {
-        create: {
-          status: "IN_STOCK",
-        },
-      },
     },
   });
 
-  // await prisma.inventoryItem.update({
-  //   where: { id: 1 },
-  //   data: { totalStock: 5, availableStock: 5 },
-  // });
+  console.log("✅ Inventory items created/verified");
 
-  // await prisma.inventoryItem.update({
-  //   where: { id: 2 },
-  //   data: { totalStock: 3, availableStock: 3 },
-  // });
+  // 3. Backfill Missing Unit Items
+  await prisma.$transaction(async (tx) => {
+    const items = await tx.inventoryItem.findMany({
+      include: {
+        units: true,
+      },
+    });
 
-  // await prisma.inventoryItem.update({
-  //   where: { id: 6 },
-  //   data: { totalStock: 7, availableStock: 7 },
-  // });
+    for (const item of items) {
+      const missingUnits = item.totalStock - item.units.length;
 
-  // const laptopUnit = await prisma.unitItem.create({
-  //   data: {
-  //     status: "ASSIGNED",
-  //     unitId: 1,
-  //     assignedId: 1,
-  //   },
-  // });
-  
-  // const laptopUnit = await prisma.unitItem.update({
-  //   where: {
-  //     id: 91
-  //   },
-  //   data: {
-  //     status: "ASSIGNED",
-  //     unitId: 1,
-  //     assignedId: 1,
-  //   },
-  // });
+      if (missingUnits <= 0) continue;
 
-  // TODO: Create a second item (e.g., 'Dell Monitor', category: 'Peripheral', stock: 20)
-  // const monitor = await prisma.inventoryItem.create({
-  //   data: {
-  //     name: "Dell Monitor",
-  //     category: "Peripheral",
-  //     totalStock: 20,
-  //     availableStock: 20,
-  //   },
-  // });
+      await tx.unitItem.createMany({
+        data: Array.from({ length: missingUnits }, () => ({
+          unitId: item.id,
+          status: UnitStatus.IN_STOCK,
+        })),
+      });
 
-  //   Initial request
-  // const request = await prisma.request.create({
-  //   data: {
-  //     status: "PENDING_MANAGER",
-  //     justification: "Need a new laptop for development work",
-  //     employeeId: 1,
-  //     itemId: 1,
-  //   },
-  // });
+      console.log(`Created ${missingUnits} units for ${item.name}`);
+    }
+  });
 
   console.log("✅ Seed completed successfully!");
-  // console.log("Users created:", employee.name, manager.name, itAdmin.name);
-  // console.log("Item added:", laptop.name, monitor.name);
-  // console.log("Unit item added:", laptopUnit.status);
-  // console.log("Request created:", request.status);
+  console.log("Users created:", employee.name, manager.name, itAdmin.name);
+  console.log("Items added:", laptop.name, monitor.name, smartphone.name);
 }
+
 main()
   .then(async () => {
     await prisma.$disconnect();
