@@ -3,6 +3,8 @@ import { AddItemForm } from "./AddItemForm";
 import { DeleteButton } from "./DeleteButton";
 import { EditButton } from "./EditButton";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminInventoryPage() {
   // 🪄 This runs on the server! No useEffect needed.
   const items = await getInventoryItems();
